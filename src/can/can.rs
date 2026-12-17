@@ -7,14 +7,17 @@ pub struct CanFrame {
 }
 
 impl CanFrame {
-    pub fn new(id: impl Into<Id>, bytes: &[u8; 8], len: usize) -> Self {
+    pub fn new(id: impl Into<Id>, bytes: &[u8], len: usize) -> Option<Self> {
         let mut buf = [0_u8; 8];
-        buf[..len].copy_from_slice(bytes);
-        Self {
+        if len > buf.len() || len > bytes.len() {
+            return None;
+        }
+        buf[..len].copy_from_slice(&bytes[..len]);
+        Some(Self {
             id: id.into(),
             bytes: buf,
             len,
-        }
+        })
     }
     pub fn id(&self) -> &Id {
         &self.id
