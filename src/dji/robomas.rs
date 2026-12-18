@@ -1,13 +1,17 @@
+use embedded_can::{Id, StandardId};
+
+use crate::can::io::CanFrame;
+
 pub const M2006_GEAR_RATIO: u16 = 36;
 pub const M3508_GEAR_RATIO: u16 = 19;
 pub const ANGLE_MAX_VALUE: u16 = 8192;
 pub const CURRENT_MAX_VALUE: i16 = 16384;
 
-pub const RX_ID_MIN: u32 = 0x201;
-pub const RX_ID_MAX: u32 = 0x208;
+pub const RX_ID_MIN: u16 = 0x201;
+pub const RX_ID_MAX: u16 = 0x208;
 
-pub const TX_ID_GROUP1: u32 = 0x200;
-pub const TX_ID_GROUP2: u32 = 0x1FF;
+pub const TX_ID_GROUP1: u16 = 0x200;
+pub const TX_ID_GROUP2: u16 = 0x1FF;
 
 #[derive(Debug, Clone, Copy)]
 pub struct RobomasData {
@@ -56,7 +60,7 @@ pub struct RobomasCore {
 }
 
 pub struct RobomasOutputFrame {
-    pub id: u32,
+    pub id: u16,
     pub output: [u8; 8],
 }
 
@@ -73,13 +77,22 @@ impl RobomasCore {
             output: [[0; 8]; 2],
         }
     }
-    pub fn parse(&mut self, id: u32, data: [u8; 8]) -> Option<usize> {
+    pub fn parse(&mut self, id: u16, data: [u8; 8]) -> Option<usize> {
         if !(RX_ID_MIN..=RX_ID_MAX).contains(&id) {
             return None;
         }
         let index = (id - RX_ID_MIN) as usize;
         self.data[index].parse(data);
         Some(index)
+    }
+    pub fn parse_frame(&mut self, frame: &CanFrame) -> Option<usize> {
+        if *frame.len() != 8 {
+            return None;
+        }
+        let Id::Standard(id) = frame.id() else {
+            return None;
+        };
+        self.parse(id.as_raw(), *frame.bytes())
     }
     pub fn set_output(&mut self, motor_id: usize, current: i16) {
         if !(1..=8).contains(&motor_id) {
@@ -109,6 +122,10 @@ impl RobomasCore {
                 output: self.output[1],
             },
         ]
+    }
+    pub fn can_frame(&self) -> [Option<CanFrame>; 2] {
+        let frame = self.output_frame();
+        frame.map(|f| CanFrame::new(StandardId::new(f.id)?, &f.output, 8))
     }
     pub fn motor_data(&self, motor_id: usize) -> Option<&RobomasData> {
         self.data.get(motor_id.checked_sub(1)?)
