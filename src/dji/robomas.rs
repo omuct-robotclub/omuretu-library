@@ -71,7 +71,7 @@ impl Default for RobomasCore {
 }
 
 impl RobomasCore {
-    pub fn new() -> Self {
+    pub const fn new() -> Self {
         Self {
             data: [RobomasData::new(); 8],
             output: [[0; 8]; 2],
