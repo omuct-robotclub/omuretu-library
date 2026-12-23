@@ -1,4 +1,4 @@
-use crate::controller::{Pid, PidParameter, PidValue};
+use crate::pid::controller::{Pid, PidParameter, PidValue};
 
 pub struct PositionalPid<T: PidValue> {
     param: PidParameter<T>,

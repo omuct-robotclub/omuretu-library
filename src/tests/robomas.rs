@@ -1,4 +1,4 @@
-use crate::robomas::RobomasCore;
+use crate::dji::robomas::RobomasCore;
 
 #[test]
 fn output_frames_group_and_encode_motor_currents() {

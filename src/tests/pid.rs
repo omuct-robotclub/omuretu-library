@@ -1,6 +1,6 @@
-use crate::controller::{Pid, PidGain, PidParameter};
-use crate::incremental::IncrementalPid;
-use crate::positional::PositionalPid;
+use crate::pid::controller::{Pid, PidGain, PidParameter};
+use crate::pid::incremental::IncrementalPid;
+use crate::pid::positional::PositionalPid;
 
 fn calculate<P: Pid>(pid: &mut P, goal: P::Value, actual: P::Value, dt: P::Value) -> P::Value {
     pid.calc(goal, actual, dt)
